@@ -1,0 +1,26 @@
+name: Poster-Liste aktualisieren
+
+on:
+  push:
+    paths:
+      - 'media/posters/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: posters.json erzeugen
+        run: |
+          cd media/posters
+          ls -1 | grep -iE '\.(jpe?g|png|webp|avif|gif)$' | sort -V | jq -R . | jq -s . > posters.json
+      - name: Committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add media/posters/posters.json
+          git diff --staged --quiet || (git commit -m "Poster-Liste aktualisiert" && git push)
