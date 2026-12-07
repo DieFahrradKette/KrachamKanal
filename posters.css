@@ -1,0 +1,75 @@
+/* ===== Poster-Karussell ===== */
+.pc { position: relative; width: 100%; }
+
+.pc-track {
+  display: flex;
+  gap: clamp(12px, 2vw, 24px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px calc(50% - var(--pc-w) / 2);   /* erstes/letztes Poster zentrierbar */
+  scrollbar-width: none;
+  outline: none;
+  --pc-w: min(72vw, 380px);
+}
+.pc-track::-webkit-scrollbar { display: none; }
+
+.pc-slide {
+  flex: 0 0 var(--pc-w);
+  margin: 0;
+  scroll-snap-align: center;
+  position: relative;
+  aspect-ratio: 3 / 4;               /* Platzhalter, bis das Bild geladen ist */
+  background: rgba(127, 127, 127, .14);
+  overflow: hidden;
+  opacity: .45;
+  transform: scale(.94);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.pc-slide.is-active { opacity: 1; transform: none; }
+
+/* Lade-Schimmer */
+.pc-slide.is-loading::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.18) 50%, transparent 80%);
+  background-size: 200% 100%;
+  animation: pc-shimmer 1.4s infinite linear;
+}
+@keyframes pc-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.pc-slide img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  filter: blur(14px);
+  transition: opacity .6s ease, filter .6s ease;
+}
+.pc-slide.is-loaded { aspect-ratio: auto; background: none; }
+.pc-slide.is-loaded img { opacity: 1; filter: none; height: auto; }
+
+/* Steuerung */
+.pc-ui {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px; margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-btn {
+  appearance: none; background: none; border: 1px solid currentColor;
+  color: inherit; width: 44px; height: 44px; border-radius: 50%;
+  font-size: 20px; line-height: 1; cursor: pointer;
+  transition: opacity .2s, transform .2s;
+}
+.pc-btn:hover:not(:disabled) { transform: scale(1.08); }
+.pc-btn:disabled { opacity: .25; cursor: default; }
+.pc-btn:focus-visible, .pc-track:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (min-width: 900px) { .pc-track { --pc-w: min(30vw, 420px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pc-track { scroll-behavior: auto; }
+  .pc-slide, .pc-slide img { transition: none; }
+  .pc-slide.is-loading::after { animation: none; }
+}
